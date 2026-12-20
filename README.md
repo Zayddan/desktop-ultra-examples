@@ -28,7 +28,10 @@ desktop-ultra app pack apps/cron
 gh release create cron-v1.1.0 io.github.zayddan.cron-1.1.0.tar.gz
 ```
 
-and update its entry in the [catalog](https://github.com/Zayddan/desktop-ultra-apps).
+`app pack` prints a catalog entry made for a `v1.1.0` tag: replace it with
+`cron-v1.1.0` in `source.tag`, `download` and `icon`. Then, in the
+[catalog](https://github.com/Zayddan/desktop-ultra-apps), update the app's
+`version`, `source.tag`, `download`, `icon` and `sha256` in a pull request.
 
 ## License
 
