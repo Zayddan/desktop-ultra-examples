@@ -1,0 +1,28 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Markdown</title>
+  <!-- the SDK, window.DesktopUltra: served by Desktop Ultra, don't ship a copy -->
+  <script src="du-app.js"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-view="split">
+  <header class="toolbar">
+    <button id="open" title="Open (Ctrl+O)">Open…</button>
+    <button id="save" title="Save (Ctrl+S)">Save</button>
+    <div class="views" role="group" aria-label="View">
+      <button data-view="edit">Edit</button>
+      <button data-view="split">Split</button>
+      <button data-view="preview">Preview</button>
+    </div>
+    <span class="status" id="status"></span>
+  </header>
+  <main>
+    <textarea id="editor" spellcheck="false" placeholder="Write Markdown here…"></textarea>
+    <article id="preview" class="md"></article>
+  </main>
+  <script src="markdown.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

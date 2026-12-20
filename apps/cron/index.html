@@ -1,0 +1,73 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Cron Jobs</title>
+  <!-- the SDK, window.DesktopUltra: served by Desktop Ultra, don't ship a copy -->
+  <script src="du-app.js"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="toolbar">
+    <button class="primary" id="new">New Task</button>
+    <button id="reload">Reload</button>
+    <span class="muted" id="where"></span>
+  </header>
+  <p class="banner" id="banner" hidden></p>
+  <main id="list"></main>
+  <footer class="muted" id="foot"></footer>
+
+  <div class="overlay" id="sheet" hidden>
+    <form class="sheet" id="form" autocomplete="off">
+      <h2 id="sheet-title">New Task</h2>
+      <label><span>Name <span class="muted">(optional)</span></span>
+        <input id="f-name" placeholder="Back up my photos" maxlength="120">
+      </label>
+      <label>When
+        <select id="f-preset">
+          <option value="hour">Every hour</option>
+          <option value="day">Every day</option>
+          <option value="week">Every week</option>
+          <option value="month">Every month</option>
+          <option value="reboot">When the server starts</option>
+          <option value="custom">Custom (cron expression)</option>
+        </select>
+      </label>
+      <div class="row" id="f-when">
+        <label data-for="week">Day
+          <select id="f-wday">
+            <option value="1">Monday</option><option value="2">Tuesday</option><option value="3">Wednesday</option>
+            <option value="4">Thursday</option><option value="5">Friday</option><option value="6">Saturday</option>
+            <option value="0">Sunday</option>
+          </select>
+        </label>
+        <label data-for="month">Day of the month <input id="f-mday" type="number" min="1" max="31" value="1"></label>
+        <label data-for="day week month">Time <input id="f-time" type="time" value="03:00"></label>
+        <label data-for="hour">Minute past the hour <input id="f-minute" type="number" min="0" max="59" value="0"></label>
+        <label data-for="custom" class="grow">Expression <input id="f-expr" class="mono" placeholder="*/15 * * * *" value="*/15 * * * *"></label>
+      </div>
+      <p class="preview" id="f-preview"></p>
+      <label>Command
+        <input id="f-command" class="mono" placeholder="tar czf ~/backup.tar.gz ~/Photos" required>
+      </label>
+      <p class="hint muted" id="f-hint">Runs like cron does: with <code>/bin/sh</code>, in your home folder, with a short PATH (<code>/usr/bin:/bin</code>). Use full paths for other programs.</p>
+      <p class="error" id="f-error" hidden></p>
+      <div class="buttons">
+        <button type="button" id="f-cancel">Cancel</button>
+        <button type="submit" class="primary" id="f-save">Save</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="overlay" id="output" hidden>
+    <div class="sheet wide">
+      <h2 id="o-title"></h2>
+      <p class="muted" id="o-status"></p>
+      <pre id="o-text"></pre>
+      <div class="buttons"><button class="primary" id="o-close">Close</button></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,120 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="du-app.js"></script>
+  <style>
+    :root { color-scheme: light; --text: #1d1d1f; --muted: #6e6e73; --accent: #6c4cf5; --line: rgba(0, 0, 0, 0.08); }
+    [data-theme="dark"] { color-scheme: dark; --text: #f5f5f7; --muted: #a1a1a6; --accent: #9580ff; --line: rgba(255, 255, 255, 0.1); }
+    /* the desktop draws the card: the page stays transparent */
+    html, body { margin: 0; height: 100%; background: transparent; }
+    body { box-sizing: border-box; padding: 14px 16px; font: 13px system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--text); cursor: default; display: flex; flex-direction: column; }
+    .title { font-weight: 600; color: var(--accent); margin-bottom: 6px; }
+    .muted { color: var(--muted); }
+    .one { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; }
+    .one .rel { font-size: 26px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.15; }
+    .one .name { margin-top: 4px; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+    ul { list-style: none; margin: 0; padding: 0; }
+    li { display: flex; gap: 10px; justify-content: space-between; padding: 5px 0; border-top: 1px solid var(--line); }
+    li:first-child { border-top: 0; }
+    li .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    li .t { white-space: nowrap; color: var(--muted); font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body>
+  <div class="title">Next Tasks</div>
+  <div id="out" class="muted">Loading…</div>
+  <script>
+    const du = window.DesktopUltra;
+    const out = document.querySelector("#out");
+    let size = "small";
+    let runs = null;
+    let error = "";
+
+    const rel = (t) => {
+      const mins = Math.round((t - Date.now()) / 60000);
+      if (mins < 1) return "now";
+      if (mins < 60) return `in ${mins} min`;
+      if (mins < 48 * 60) return `in ${Math.round(mins / 60)} h`;
+      return `in ${Math.round(mins / 1440)} days`;
+    };
+    // one row per task, at its next run; times on the server's clock, as cron
+    // reads them (see serverTime in app.js)
+    const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const pad = (n) => String(n).padStart(2, "0");
+    const clock = (t) => {
+      const wall = new Date(t.getTime() + t.off * 60000);
+      const now = new Date(Date.now() + t.off * 60000);
+      const hm = `${pad(wall.getUTCHours())}:${pad(wall.getUTCMinutes())}`;
+      const days = Math.round((Date.parse(wall.toISOString().slice(0, 10)) - Date.parse(now.toISOString().slice(0, 10))) / 86400000);
+      if (days === 0) return hm;
+      if (days < 7) return `${DAYS[wall.getUTCDay()]} ${hm}`;
+      return `${MONTHS[wall.getUTCMonth()]} ${wall.getUTCDate()}`;
+    };
+    const parse = (iso) => {
+      const m = /(Z|[+-]\d\d:\d\d)$/.exec(iso);
+      const t = new Date(iso);
+      t.off = !m || m[1] === "Z" ? 0 : (m[1][0] === "-" ? -1 : 1) * (+m[1].slice(1, 3) * 60 + +m[1].slice(4, 6));
+      return t;
+    };
+
+    function draw() {
+      out.className = "";
+      if (error || !runs) {
+        out.className = "muted";
+        out.textContent = error || "Loading…";
+        return;
+      }
+      const left = runs.filter((r) => r.t > Date.now() - 60000);
+      if (!left.length) {
+        out.className = "muted";
+        out.textContent = "No scheduled tasks.";
+        return;
+      }
+      if (size === "small") {
+        const r = left[0];
+        out.className = "one";
+        out.replaceChildren(
+          Object.assign(document.createElement("div"), { className: "rel", textContent: rel(r.t) }),
+          Object.assign(document.createElement("div"), { className: "muted", textContent: clock(r.t) }),
+          Object.assign(document.createElement("div"), { className: "name", textContent: r.name }));
+        return;
+      }
+      const ul = document.createElement("ul");
+      for (const r of left.slice(0, size === "large" ? 9 : 3)) {
+        const li = document.createElement("li");
+        li.append(
+          Object.assign(document.createElement("span"), { className: "name", textContent: r.name }),
+          Object.assign(document.createElement("span"), { className: "t", textContent: clock(r.t) }));
+        ul.append(li);
+      }
+      out.replaceChildren(ul);
+    }
+
+    async function load() {
+      try {
+        const s = await du.backend.json("jobs");
+        runs = s.items
+          .filter((it) => it.kind === "job" && it.enabled)
+          .filter((it) => it.next.length)
+          .map((it) => ({ t: parse(it.next[0]), name: it.name || it.command }))
+          .sort((a, b) => a.t - b.t);
+        error = "";
+      } catch (e) {
+        error = e.message;
+      }
+      draw();
+    }
+
+    (async () => {
+      size = (await du.widget.info()).size;
+      du.on("widget", (w) => { size = w.size; draw(); });
+      document.body.onclick = () => du.app.open();
+      load();
+      setInterval(load, 5 * 60000);
+      setInterval(draw, 30000);
+    })();
+  </script>
+</body>
+</html>
