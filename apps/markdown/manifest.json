@@ -1,7 +1,8 @@
 {
   "id": "io.github.zayddan.markdown",
   "name": "Markdown",
-  "version": "1.0.0",
+  "version": "1.1.0",
+  "requires": "0.3.0",
   "description": "Write Markdown with a live preview. It only reads and saves the files you choose.",
   "author": "Zayddan",
   "homepage": "https://github.com/Zayddan/desktop-ultra-examples",

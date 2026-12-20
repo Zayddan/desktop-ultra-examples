@@ -105,11 +105,35 @@ function render() {
           el("button", { textContent: "Edit", onclick: () => edit(i) }),
           el("button", { textContent: "Delete", className: "danger", onclick: () => remove(i) }))));
   }
+  menus(jobs);
   const others = state.items.filter((it) => it.kind === "raw" && it.text.trim()).length;
   $("#foot").textContent =
     (state.timezone ? `Schedules use the server's time (${state.timezone}). ` : "") +
     (others ? `${others} other ${others === 1 ? "line" : "lines"} of your crontab (comments, variables) ${others === 1 ? "is" : "are"} kept as written.` : "");
 }
+
+function menus(jobs) {
+  const each = (verb) => jobs.slice(0, 25).map(([job, i]) => ({ id: `${verb}:${i}`, label: job.name || job.command }));
+  du.menus.set([
+    { label: "File", items: [{ id: "new", label: "New Task…" }] },
+    {
+      label: "Task",
+      items: [
+        { label: "Run Now", items: each("run"), disabled: !jobs.length },
+        { label: "Edit", items: each("edit"), disabled: !jobs.length },
+      ],
+    },
+    { label: "View", items: [{ id: "reload", label: "Reload" }] },
+  ]);
+}
+
+du.on("menu", ({ id }) => {
+  const [verb, i] = id.split(":");
+  if (verb === "new") edit(-1);
+  else if (verb === "reload") load();
+  else if (verb === "run") run(state.items[Number(i)]);
+  else if (verb === "edit") edit(Number(i));
+});
 
 async function remove(i) {
   const job = state.items[i];

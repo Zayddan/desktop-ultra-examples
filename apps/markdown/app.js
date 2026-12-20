@@ -118,7 +118,62 @@ function setView(v) {
   document.body.dataset.view = v;
   for (const b of document.querySelectorAll(".views button")) b.classList.toggle("on", b.dataset.view === v);
   if (v !== "preview") editor.focus();
+  menus();
 }
+
+async function newDoc() {
+  if (await discardOk()) load("", "");
+}
+
+// the menu bar shows these while the window is in front; the keys in "hint"
+// are handled by the keydown listener below
+function menus() {
+  const view = document.body.dataset.view;
+  du.menus.set([
+    {
+      label: "File",
+      items: [
+        { id: "new", label: "New" },
+        { id: "open", label: "Open…", hint: "Ctrl O" },
+        "-",
+        { id: "save", label: "Save", hint: "Ctrl S" },
+        { id: "save-as", label: "Save As…", hint: "Ctrl Shift S" },
+      ],
+    },
+    {
+      label: "Format",
+      items: [
+        { id: "bold", label: "Bold", hint: "Ctrl B" },
+        { id: "italic", label: "Italic", hint: "Ctrl I" },
+        { id: "link", label: "Link", hint: "Ctrl K" },
+      ],
+    },
+    {
+      label: "View",
+      items: [
+        { id: "view-edit", label: "Editor Only", checked: view === "edit" },
+        { id: "view-split", label: "Editor and Preview", checked: view === "split" },
+        { id: "view-preview", label: "Preview Only", checked: view === "preview" },
+      ],
+    },
+  ]);
+}
+
+du.on("menu", ({ id }) => {
+  const act = {
+    new: newDoc,
+    open,
+    save: () => save(),
+    "save-as": () => save(true),
+    bold: () => wrap("**"),
+    italic: () => wrap("*"),
+    link: () => wrap("[", "](https://)"),
+    "view-edit": () => setView("edit"),
+    "view-split": () => setView("split"),
+    "view-preview": () => setView("preview"),
+  }[id];
+  act?.();
+});
 
 editor.addEventListener("input", update);
 editor.addEventListener("scroll", () => {

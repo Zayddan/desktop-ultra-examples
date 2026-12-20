@@ -25,7 +25,7 @@ An example of an app without a backend, in plain JavaScript:
 |---|---|
 | `manifest.json` | name, icon, permissions, and `opens` for `.md` files |
 | `index.html` | the window, loading the SDK (`du-app.js`) |
-| `app.js` | opening, saving, the editor (`du.app.args`, `du.fs`, `du.dialog`) |
+| `app.js` | opening, saving, the editor and its menus (`du.app.args`, `du.fs`, `du.dialog`, `du.menus`) |
 | `markdown.js` | the renderer: escapes everything before adding markup |
 | `style.css` | light and dark themes, following the desktop |
 

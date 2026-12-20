@@ -5,8 +5,8 @@ Useful as they are, and a good place to start your own.
 
 | App | What it does | Shows how to |
 |---|---|---|
-| [Markdown](apps/markdown) | write Markdown with a live preview | open and save the files the user picks |
-| [Cron Jobs](apps/cron) | see and edit your scheduled tasks | run a backend on the server, add a widget |
+| [Markdown](apps/markdown) | write Markdown with a live preview | open and save the files the user picks, add menus |
+| [Cron Jobs](apps/cron) | see and edit your scheduled tasks | run a backend on the server, add a widget and menus |
 
 ## Install
 

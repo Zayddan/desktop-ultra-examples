@@ -33,7 +33,7 @@ An example of an app with a backend and a widget:
 |---|---|
 | `manifest.json` | the backend command, permissions, the widget |
 | `backend.py` | an HTTP server on a Unix socket: parses the crontab, computes next runs, writes it back with a version check |
-| `index.html`, `app.js`, `style.css` | the window, calling the backend with `du.backend.json` |
+| `index.html`, `app.js`, `style.css` | the window and its menus, calling the backend with `du.backend.json` |
 | `widget.html` | the widget: a transparent page that reads the same backend |
 
 A task turned off stays in the crontab as a comment starting with
