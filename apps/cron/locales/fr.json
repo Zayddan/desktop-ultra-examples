@@ -1,0 +1,107 @@
+{
+  "newTask": "Nouvelle tâche",
+  "newTaskEllipsis": "Nouvelle tâche…",
+  "editTask": "Modifier la tâche",
+  "reload": "Recharger",
+  "cancel": "Annuler",
+  "save": "Enregistrer",
+  "close": "Fermer",
+  "loading": "Chargement…",
+  "menus": {
+    "file": "Fichier",
+    "task": "Tâche",
+    "view": "Présentation"
+  },
+  "form": {
+    "name": "Nom",
+    "optional": "(facultatif)",
+    "namePlaceholder": "Sauvegarder mes photos",
+    "when": "Quand",
+    "day": "Jour",
+    "monthDay": "Jour du mois",
+    "time": "Heure",
+    "minute": "Minute après l'heure",
+    "expression": "Expression",
+    "command": "Commande"
+  },
+  "preset": {
+    "hour": "Toutes les heures",
+    "day": "Tous les jours",
+    "week": "Toutes les semaines",
+    "month": "Tous les mois",
+    "reboot": "Au démarrage du serveur",
+    "custom": "Personnalisé (expression cron)"
+  },
+  "hint": {
+    "runs": "S'exécute comme avec cron : avec <code>/bin/sh</code>, dans votre dossier personnel, avec un PATH court (<code>/usr/bin:/bin</code>). Donnez le chemin complet des autres programmes.",
+    "percent": "Dans une crontab, <code>%</code> termine la commande et commence son entrée : écrivez <code>\\%</code> pour un % littéral, comme dans <code>date +\\%F</code>."
+  },
+  "crontabOf": "Crontab de {user}",
+  "empty": "Aucune tâche planifiée pour l'instant.",
+  "turnOff": "Désactiver",
+  "turnOn": "Activer",
+  "next": "Prochaine : {when}",
+  "noRun": "Aucune exécution dans les 4 prochaines années",
+  "off": "Désactivée",
+  "run": "Lancer",
+  "runTitle": "La lancer maintenant",
+  "runNow": "Lancer maintenant",
+  "edit": "Modifier",
+  "delete": "Supprimer",
+  "deleteTitle": "Supprimer « {name} » ?",
+  "deleteText": "Elle est retirée de votre crontab.",
+  "serverTime": "Les horaires suivent l'heure du serveur ({zone}).",
+  "otherLines": {
+    "one": "{count} autre ligne de votre crontab (commentaires, variables) est gardée telle quelle.",
+    "other": "{count} autres lignes de votre crontab (commentaires, variables) sont gardées telles quelles."
+  },
+  "running": "En cours…",
+  "timedOut": "Arrêtée au bout de 2 minutes.",
+  "finished": "Terminée.",
+  "failed": "Échec (code de sortie {code}).",
+  "noOutput": "(aucune sortie)",
+  "previewNext": "{schedule}. Prochaines : {runs}.",
+  "when": {
+    "now": "maintenant",
+    "inMinutes": "dans {n} min",
+    "inHours": "dans {n} h",
+    "inDays": {
+      "one": "dans {count} jour",
+      "other": "dans {count} jours"
+    },
+    "today": "aujourd'hui à {at}",
+    "tomorrow": "demain à {at}",
+    "day": "{day} à {at}",
+    "date": "{date} {month} à {at}"
+  },
+  "schedule": {
+    "reboot": "Au démarrage du serveur",
+    "custom": "Horaire personnalisé",
+    "everyMinute": "Toutes les minutes",
+    "everyMinutes": "Toutes les {count} minutes",
+    "hourly": "Toutes les heures",
+    "hourlyAt": "Toutes les heures, à la minute {minute}",
+    "everyHours": "Toutes les {count} heures, à la minute {minute}",
+    "daily": "Tous les jours à {at}",
+    "weekdays": "Du lundi au vendredi à {at}",
+    "weekends": "Le week-end à {at}",
+    "weekly": "Chaque {days} à {at}",
+    "monthly": "Tous les mois le {day} à {at}",
+    "yearly": "Chaque année le {day} {month} à {at}"
+  },
+  "errors": {
+    "no_crontab": "crontab n'est pas installé sur ce serveur (paquet cron ou cronie).",
+    "changed": "Votre crontab a changé depuis son chargement (dans une autre fenêtre ou par un programme). Rien n'a été enregistré : rechargez pour la voir.",
+    "one_line": "Chaque champ doit tenir sur une ligne.",
+    "no_command": "Une tâche a besoin d'une commande.",
+    "bad_schedule": "Horaire « {schedule} » : {reason}",
+    "bad_step": "pas invalide : {value}",
+    "not_number": "pas un nombre : {value}",
+    "out_of_range": "{value} est hors de {lo}-{hi}",
+    "five_fields": "un horaire a 5 champs : minute heure jour mois jour-de-la-semaine"
+  },
+  "widget": {
+    "title": "Prochaines tâches",
+    "empty": "Aucune tâche planifiée."
+  }
+}

@@ -18,8 +18,27 @@ function banner(text) {
   $("#banner").textContent = text || "";
 }
 
-const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+// day and month names in the user's language: 2023-01-01 was a Sunday
+const dayName = (d) => new Intl.DateTimeFormat(du.locale, { weekday: "long", timeZone: "UTC" }).format(Date.UTC(2023, 0, 1 + d));
+const monthName = (m, month = "long") => new Intl.DateTimeFormat(du.locale, { month, timeZone: "UTC" }).format(Date.UTC(2023, m - 1, 1));
+
+// the backend answers with codes and values; the words are the window's
+function errText(e) {
+  if (!e.code) return e.message;
+  const args = { ...e.args };
+  if (args.reason) args.reason = du.t("errors." + args.reason, args);
+  const key = "errors." + e.code;
+  const text = du.t(key, args);
+  return text === key ? e.message : text;
+}
+
+function scheduleText(when, fallback) {
+  if (!when) return fallback;
+  const v = { ...when };
+  if (v.days) v.days = new Intl.ListFormat(du.locale).format(v.days.map(dayName));
+  if (v.month) v.month = monthName(v.month);
+  return du.t("schedule." + when.key, v);
+}
 const pad = (n) => String(n).padStart(2, "0");
 
 // Cron runs on the server's clock, which may not be the browser's: times are
@@ -36,16 +55,16 @@ function serverTime(iso) {
 function when(iso) {
   const { at, wall, off } = serverTime(iso);
   const mins = Math.round((at - Date.now()) / 60000);
-  if (mins < 1) return "now";
-  if (mins < 60) return `in ${mins} min`;
+  if (mins < 1) return du.t("when.now");
+  if (mins < 60) return du.t("when.inMinutes", { n: mins });
   const now = new Date(Date.now() + off * 60000);
   const day = (d) => Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
   const days = Math.round((day(wall) - day(now)) / 86400000);
   const hm = `${pad(wall.getUTCHours())}:${pad(wall.getUTCMinutes())}`;
-  if (days === 0) return `today at ${hm}`;
-  if (days === 1) return `tomorrow at ${hm}`;
-  if (days < 7) return `${WEEKDAYS[wall.getUTCDay()]} at ${hm}`;
-  return `${MONTHS[wall.getUTCMonth()]} ${wall.getUTCDate()} at ${hm}`;
+  if (days === 0) return du.t("when.today", { at: hm });
+  if (days === 1) return du.t("when.tomorrow", { at: hm });
+  if (days < 7) return du.t("when.day", { day: dayName(wall.getUTCDay()), at: hm });
+  return du.t("when.date", { date: wall.getUTCDate(), month: monthName(wall.getUTCMonth() + 1, "short"), at: hm });
 }
 
 async function load() {
@@ -53,7 +72,7 @@ async function load() {
     state = await du.backend.json("jobs");
     banner("");
   } catch (e) {
-    banner(e.message);
+    banner(errText(e));
   }
   render();
 }
@@ -69,9 +88,9 @@ async function commit(change) {
     render();
     return true;
   } catch (e) {
-    banner(e.message);
-    if (/changed since/.test(e.message)) {
-      const msg = e.message;
+    banner(errText(e));
+    if (e.code === "changed") {
+      const msg = errText(e);
       await load();
       banner(msg);
     }
@@ -83,14 +102,14 @@ function render() {
   const list = $("#list");
   list.replaceChildren();
   const jobs = state.items.map((it, i) => [it, i]).filter(([it]) => it.kind === "job");
-  $("#where").textContent = state.user ? `Crontab of ${state.user}` : "";
+  $("#where").textContent = state.user ? du.t("crontabOf", { user: state.user }) : "";
   if (!jobs.length) {
-    list.append(el("div", { className: "empty" }, el("p", { textContent: "No scheduled tasks yet." }), el("button", { className: "primary", textContent: "New Task", onclick: () => edit(-1) })));
+    list.append(el("div", { className: "empty" }, el("p", { textContent: du.t("empty") }), el("button", { className: "primary", textContent: du.t("newTask"), onclick: () => edit(-1) })));
   }
   for (const [job, i] of jobs) {
-    const toggle = el("input", { type: "checkbox", checked: job.enabled, title: job.enabled ? "Turn off" : "Turn on" });
+    const toggle = el("input", { type: "checkbox", checked: job.enabled, title: job.enabled ? du.t("turnOff") : du.t("turnOn") });
     toggle.onchange = () => commit((items) => (items[i].enabled = toggle.checked)).then((ok) => ok || (toggle.checked = !toggle.checked));
-    const next = job.enabled ? (job.next[0] ? `Next: ${when(job.next[0])}` : job.schedule === "@reboot" ? "" : "No run in the next 4 years") : "Off";
+    const next = job.enabled ? (job.next[0] ? du.t("next", { when: when(job.next[0]) }) : job.schedule === "@reboot" ? "" : du.t("noRun")) : du.t("off");
     list.append(
       el("div", { className: "job" + (job.enabled ? "" : " off") },
         el("label", { className: "switch" }, toggle, el("span")),
@@ -98,32 +117,31 @@ function render() {
           el("div", { className: "name", textContent: job.name || job.command }),
           job.name ? el("div", { className: "cmd mono", textContent: job.command, title: job.command }) : null),
         el("div", { className: "when" },
-          el("div", { textContent: job.description, title: job.schedule }),
+          el("div", { textContent: scheduleText(job.when, job.description), title: job.schedule }),
           el("div", { className: "muted", textContent: next })),
         el("div", { className: "actions" },
-          el("button", { textContent: "Run", title: "Run it now", onclick: () => run(job) }),
-          el("button", { textContent: "Edit", onclick: () => edit(i) }),
-          el("button", { textContent: "Delete", className: "danger", onclick: () => remove(i) }))));
+          el("button", { textContent: du.t("run"), title: du.t("runTitle"), onclick: () => run(job) }),
+          el("button", { textContent: du.t("edit"), onclick: () => edit(i) }),
+          el("button", { textContent: du.t("delete"), className: "danger", onclick: () => remove(i) }))));
   }
   menus(jobs);
   const others = state.items.filter((it) => it.kind === "raw" && it.text.trim()).length;
   $("#foot").textContent =
-    (state.timezone ? `Schedules use the server's time (${state.timezone}). ` : "") +
-    (others ? `${others} other ${others === 1 ? "line" : "lines"} of your crontab (comments, variables) ${others === 1 ? "is" : "are"} kept as written.` : "");
+    (state.timezone ? du.t("serverTime", { zone: state.timezone }) + " " : "") + (others ? du.t("otherLines", { count: others }) : "");
 }
 
 function menus(jobs) {
   const each = (verb) => jobs.slice(0, 25).map(([job, i]) => ({ id: `${verb}:${i}`, label: job.name || job.command }));
   du.menus.set([
-    { label: "File", items: [{ id: "new", label: "New Task…" }] },
+    { label: du.t("menus.file"), items: [{ id: "new", label: du.t("newTaskEllipsis") }] },
     {
-      label: "Task",
+      label: du.t("menus.task"),
       items: [
-        { label: "Run Now", items: each("run"), disabled: !jobs.length },
-        { label: "Edit", items: each("edit"), disabled: !jobs.length },
+        { label: du.t("runNow"), items: each("run"), disabled: !jobs.length },
+        { label: du.t("edit"), items: each("edit"), disabled: !jobs.length },
       ],
     },
-    { label: "View", items: [{ id: "reload", label: "Reload" }] },
+    { label: du.t("menus.view"), items: [{ id: "reload", label: du.t("reload") }] },
   ]);
 }
 
@@ -137,22 +155,22 @@ du.on("menu", ({ id }) => {
 
 async function remove(i) {
   const job = state.items[i];
-  if (!(await du.dialog.confirm(`Delete “${job.name || job.command}”?`, "It is removed from your crontab.", "Delete"))) return;
+  if (!(await du.dialog.confirm(du.t("deleteTitle", { name: job.name || job.command }), du.t("deleteText"), du.t("delete")))) return;
   // its name is part of the job: nothing else to remove
   commit((items) => items.splice(i, 1));
 }
 
 async function run(job) {
   $("#o-title").textContent = job.name || job.command;
-  $("#o-status").textContent = "Running…";
+  $("#o-status").textContent = du.t("running");
   $("#o-text").textContent = "";
   $("#output").hidden = false;
   try {
     const r = await du.backend.json("run", { method: "POST", body: { command: job.command } });
-    $("#o-status").textContent = r.timedOut ? "Stopped after 2 minutes." : r.exitCode === 0 ? "Finished." : `Failed (exit code ${r.exitCode}).`;
-    $("#o-text").textContent = r.output || "(no output)";
+    $("#o-status").textContent = r.timedOut ? du.t("timedOut") : r.exitCode === 0 ? du.t("finished") : du.t("failed", { code: r.exitCode });
+    $("#o-text").textContent = r.output || du.t("noOutput");
   } catch (e) {
-    $("#o-status").textContent = e.message;
+    $("#o-status").textContent = errText(e);
   }
 }
 $("#o-close").onclick = () => ($("#output").hidden = true);
@@ -198,10 +216,11 @@ function preview() {
     try {
       const r = await du.backend.json("preview?schedule=" + encodeURIComponent(s));
       out.classList.remove("error");
-      out.textContent = r.description + (r.next.length ? ". Next: " + r.next.map(when).join(", ") + "." : ".");
+      const said = scheduleText(r.when, r.description);
+      out.textContent = r.next.length ? du.t("previewNext", { schedule: said, runs: new Intl.ListFormat(du.locale).format(r.next.map(when)) }) : said + ".";
     } catch (e) {
       out.classList.add("error");
-      out.textContent = e.message;
+      out.textContent = errText(e);
     }
   }, 200);
 }
@@ -210,15 +229,14 @@ function hint() {
   // in a crontab, % ends the command and starts its input
   const bare = /(^|[^\\])%/.test($("#f-command").value);
   $("#f-hint").classList.toggle("warn", bare);
-  $("#f-hint").innerHTML = bare
-    ? "In a crontab, <code>%</code> ends the command and starts its input: write <code>\\%</code> for a literal %, as in <code>date +\\%F</code>."
-    : "Runs like cron does: with <code>/bin/sh</code>, in your home folder, with a short PATH (<code>/usr/bin:/bin</code>). Use full paths for other programs.";
+  // the app's own texts, with <code> in them
+  $("#f-hint").innerHTML = bare ? du.t("hint.percent") : du.t("hint.runs");
 }
 
 function edit(i) {
   editing = i;
   const job = i >= 0 ? state.items[i] : { name: "", schedule: "0 3 * * *", command: "" };
-  $("#sheet-title").textContent = i >= 0 ? "Edit Task" : "New Task";
+  $("#sheet-title").textContent = i >= 0 ? du.t("editTask") : du.t("newTask");
   $("#f-name").value = job.name;
   $("#f-command").value = job.command;
   $("#f-error").hidden = true;
@@ -253,6 +271,10 @@ document.addEventListener("keydown", (e) => {
 $("#new").onclick = () => edit(-1);
 $("#reload").onclick = load;
 
-load();
+(async () => {
+  await du.i18n.load();
+  for (const o of $("#f-wday").options) o.textContent = dayName(Number(o.value));
+  load();
+})();
 // keeps "in 12 min" true; the list itself only changes when you change it
 setInterval(() => $("#sheet").hidden && $("#output").hidden && load(), 60000);

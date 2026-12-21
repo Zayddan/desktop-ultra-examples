@@ -43,11 +43,21 @@ JOB = re.compile(r"^\s*(@[a-z]+|\S+\s+\S+\s+\S+\s+\S+\s+\S+)\s+(\S.*)$")
 ENV = re.compile(r"^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)$")
 
 
+# Messages stay in English; code and args let the window say them in the
+# user's language (locales/*.json, "errors").
 class Problem(Exception):
-    def __init__(self, message, status=400, code=None):
+    def __init__(self, message, status=400, code=None, args=None):
         super().__init__(message)
         self.status = status
         self.code = code
+        self.args_ = args or {}
+
+
+class BadSchedule(ValueError):
+    def __init__(self, message, code, **args):
+        super().__init__(message)
+        self.code = code
+        self.args_ = args
 
 
 # ---- schedules ----
@@ -59,14 +69,14 @@ def parse_field(text, lo, hi, names):
         if "/" in part:
             part, s = part.split("/", 1)
             if not s.isdigit() or int(s) == 0:
-                raise ValueError("bad step: " + s)
+                raise BadSchedule("bad step: " + s, "bad_step", value=s)
             step = int(s)
 
         def num(v):
             if names and v in names:
                 return names.index(v) + (1 if names is MONTHS else 0)
             if not v.isdigit():
-                raise ValueError("not a number: " + v)
+                raise BadSchedule("not a number: " + v, "not_number", value=v)
             return int(v)
 
         if part == "*":
@@ -77,7 +87,7 @@ def parse_field(text, lo, hi, names):
             a = num(part)
             b = hi if step > 1 else a
         if not (lo <= a <= hi and lo <= b <= hi and a <= b):
-            raise ValueError("{} is outside {}-{}".format(part, lo, hi))
+            raise BadSchedule("{} is outside {}-{}".format(part, lo, hi), "out_of_range", value=part, lo=lo, hi=hi)
         values.update(range(a, b + 1, step))
     return values
 
@@ -91,7 +101,7 @@ def parse_schedule(text):
     expr = MACROS.get(text.lower(), text)
     parts = expr.split()
     if len(parts) != 5:
-        raise ValueError("a schedule has 5 fields: minute hour day month weekday")
+        raise BadSchedule("a schedule has 5 fields: minute hour day month weekday", "five_fields")
     sets = []
     for part, (lo, hi, names) in zip(parts, FIELDS):
         sets.append(parse_field(part, lo, hi, names))
@@ -125,46 +135,67 @@ def next_runs(text, count, after=None):
     return runs
 
 
-def describe(text):
-    """A sentence for the common shapes; the next runs tell the rest."""
+def schedule_parts(text):
+    """The common shapes as a key and values, for the window to put in words;
+    the next runs tell the rest."""
     t = text.strip().lower()
     if t == "@reboot":
-        return "When the server starts"
+        return {"key": "reboot"}
     parts = MACROS.get(t, t).split()
     if len(parts) != 5:
-        return "Custom schedule"
+        return {"key": "custom"}
     mi, ho, dm, mo, dw = parts
     at = "{:02d}:{:02d}".format(int(ho), int(mi)) if mi.isdigit() and ho.isdigit() else None
     if parts == ["*"] * 5:
-        return "Every minute"
+        return {"key": "everyMinute"}
     m = re.fullmatch(r"\*/(\d+)", mi)
     if m and parts[1:] == ["*"] * 4:
-        return "Every {} minutes".format(m.group(1))
+        return {"key": "everyMinutes", "count": int(m.group(1))}
     if mi.isdigit() and parts[1:] == ["*"] * 4:
-        return "Every hour, at {} past".format(int(mi)) if int(mi) else "Every hour"
+        return {"key": "hourlyAt", "minute": int(mi)} if int(mi) else {"key": "hourly"}
     m = re.fullmatch(r"\*/(\d+)", ho)
     if mi.isdigit() and m and (dm, mo, dw) == ("*", "*", "*"):
-        return "Every {} hours, at {} past".format(m.group(1), int(mi))
+        return {"key": "everyHours", "count": int(m.group(1)), "minute": int(mi)}
     if at and (dm, mo, dw) == ("*", "*", "*"):
-        return "Every day at " + at
+        return {"key": "daily", "at": at}
     if at and dm == "*" and mo == "*":
         try:
             days = parse_field(dw, 0, 7, DAYS)
         except ValueError:
-            return "Custom schedule"
+            return {"key": "custom"}
         if 7 in days:
             days = (days - {7}) | {0}
         days = sorted(days)
         if days == [1, 2, 3, 4, 5]:
-            return "Every weekday at " + at
+            return {"key": "weekdays", "at": at}
         if days == [0, 6]:
-            return "Every weekend at " + at
-        return "Every {} at {}".format(", ".join(DAY_NAMES[d] for d in days), at)
+            return {"key": "weekends", "at": at}
+        return {"key": "weekly", "days": days, "at": at}
     if at and dm.isdigit() and mo == "*" and dw == "*":
-        return "Every month on day {} at {}".format(int(dm), at)
+        return {"key": "monthly", "day": int(dm), "at": at}
     if at and dm.isdigit() and mo.isdigit() and dw == "*" and 1 <= int(mo) <= 12:
-        return "Every year on {} {} at {}".format(calendar.month_name[int(mo)], int(dm), at)
-    return "Custom schedule"
+        return {"key": "yearly", "month": int(mo), "day": int(dm), "at": at}
+    return {"key": "custom"}
+
+
+ENGLISH = {
+    "reboot": "When the server starts", "custom": "Custom schedule", "everyMinute": "Every minute",
+    "everyMinutes": "Every {count} minutes", "hourly": "Every hour", "hourlyAt": "Every hour, at {minute} past",
+    "everyHours": "Every {count} hours, at {minute} past", "daily": "Every day at {at}",
+    "weekdays": "Every weekday at {at}", "weekends": "Every weekend at {at}", "weekly": "Every {days} at {at}",
+    "monthly": "Every month on day {day} at {at}", "yearly": "Every year on {month} {day} at {at}",
+}
+
+
+def describe(text):
+    """The schedule in English, for anything that reads the JSON without the window."""
+    p = schedule_parts(text)
+    v = dict(p)
+    if "days" in v:
+        v["days"] = ", ".join(DAY_NAMES[d] for d in v["days"])
+    if "month" in v:
+        v["month"] = calendar.month_name[v["month"]]
+    return ENGLISH[p["key"]].format(**v)
 
 
 # ---- the crontab ----
@@ -172,7 +203,7 @@ def describe(text):
 def crontab_cmd():
     path = shutil.which("crontab")
     if not path:
-        raise Problem("crontab isn't installed on this server (the cron or cronie package).", 503)
+        raise Problem("crontab isn't installed on this server (the cron or cronie package).", 503, "no_crontab")
     return path
 
 
@@ -229,7 +260,7 @@ def parse_crontab(text):
 
 def single_line(value, what):
     if not isinstance(value, str) or "\n" in value or "\r" in value:
-        raise Problem(what + " must be one line of text")
+        raise Problem(what + " must be one line of text", code="one_line")
     return value
 
 
@@ -249,9 +280,10 @@ def write_items(items):
         try:
             parse_schedule(schedule)
         except ValueError as e:
-            raise Problem("Schedule “{}”: {}".format(schedule, e))
+            raise Problem("Schedule “{}”: {}".format(schedule, e), code="bad_schedule",
+                          args=dict(e.args_, schedule=schedule, reason=e.code))
         if not command:
-            raise Problem("A job needs a command")
+            raise Problem("A job needs a command", code="no_command")
         if name:
             out.append("# " + name)
         out.append(("" if it.get("enabled", True) else OFF) + schedule + " " + command)
@@ -267,6 +299,7 @@ def jobs_response():
     for it in items:
         if it["kind"] == "job":
             it["description"] = describe(it["schedule"])
+            it["when"] = schedule_parts(it["schedule"])
             it["next"] = next_runs(it["schedule"], 3) if it["enabled"] else []
     return {
         "version": version(text),
@@ -301,7 +334,7 @@ def split_percent(command):
 def run_now(command):
     command = single_line(command, "The command").strip()
     if not command:
-        raise Problem("No command")
+        raise Problem("No command", code="no_command")
     user = pwd.getpwuid(os.getuid())
     # the environment cron gives a job, plus the crontab's own variables
     env = {"HOME": user.pw_dir, "LOGNAME": user.pw_name, "USER": user.pw_name,
@@ -340,8 +373,8 @@ class Handler(BaseHTTPRequestHandler):
                 try:
                     runs = next_runs(schedule, 3)
                 except ValueError as e:
-                    raise Problem(str(e))
-                return self.reply(200, {"description": describe(schedule), "next": runs})
+                    raise Problem(str(e), code=getattr(e, "code", None), args=getattr(e, "args_", None))
+                return self.reply(200, {"description": describe(schedule), "when": schedule_parts(schedule), "next": runs})
             if method == "POST" and url.path == "/jobs":
                 body = self.body()
                 if version(read_crontab()) != body.get("version"):
@@ -353,7 +386,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(200, run_now(self.body().get("command", "")))
             self.reply(404, {"error": "not found"})
         except Problem as e:
-            self.reply(e.status, {"error": str(e), "code": e.code})
+            self.reply(e.status, {"error": str(e), "code": e.code, "args": e.args_})
         except Exception as e:  # shown in the app rather than a bare 500
             self.reply(500, {"error": "{}: {}".format(type(e).__name__, e)})
 

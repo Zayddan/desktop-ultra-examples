@@ -1,0 +1,107 @@
+{
+  "newTask": "New Task",
+  "newTaskEllipsis": "New Task…",
+  "editTask": "Edit Task",
+  "reload": "Reload",
+  "cancel": "Cancel",
+  "save": "Save",
+  "close": "Close",
+  "loading": "Loading…",
+  "menus": {
+    "file": "File",
+    "task": "Task",
+    "view": "View"
+  },
+  "form": {
+    "name": "Name",
+    "optional": "(optional)",
+    "namePlaceholder": "Back up my photos",
+    "when": "When",
+    "day": "Day",
+    "monthDay": "Day of the month",
+    "time": "Time",
+    "minute": "Minute past the hour",
+    "expression": "Expression",
+    "command": "Command"
+  },
+  "preset": {
+    "hour": "Every hour",
+    "day": "Every day",
+    "week": "Every week",
+    "month": "Every month",
+    "reboot": "When the server starts",
+    "custom": "Custom (cron expression)"
+  },
+  "hint": {
+    "runs": "Runs like cron does: with <code>/bin/sh</code>, in your home folder, with a short PATH (<code>/usr/bin:/bin</code>). Use full paths for other programs.",
+    "percent": "In a crontab, <code>%</code> ends the command and starts its input: write <code>\\%</code> for a literal %, as in <code>date +\\%F</code>."
+  },
+  "crontabOf": "Crontab of {user}",
+  "empty": "No scheduled tasks yet.",
+  "turnOff": "Turn off",
+  "turnOn": "Turn on",
+  "next": "Next: {when}",
+  "noRun": "No run in the next 4 years",
+  "off": "Off",
+  "run": "Run",
+  "runTitle": "Run it now",
+  "runNow": "Run Now",
+  "edit": "Edit",
+  "delete": "Delete",
+  "deleteTitle": "Delete “{name}”?",
+  "deleteText": "It is removed from your crontab.",
+  "serverTime": "Schedules use the server's time ({zone}).",
+  "otherLines": {
+    "one": "{count} other line of your crontab (comments, variables) is kept as written.",
+    "other": "{count} other lines of your crontab (comments, variables) are kept as written."
+  },
+  "running": "Running…",
+  "timedOut": "Stopped after 2 minutes.",
+  "finished": "Finished.",
+  "failed": "Failed (exit code {code}).",
+  "noOutput": "(no output)",
+  "previewNext": "{schedule}. Next: {runs}.",
+  "when": {
+    "now": "now",
+    "inMinutes": "in {n} min",
+    "inHours": "in {n} h",
+    "inDays": {
+      "one": "in {count} day",
+      "other": "in {count} days"
+    },
+    "today": "today at {at}",
+    "tomorrow": "tomorrow at {at}",
+    "day": "{day} at {at}",
+    "date": "{month} {date} at {at}"
+  },
+  "schedule": {
+    "reboot": "When the server starts",
+    "custom": "Custom schedule",
+    "everyMinute": "Every minute",
+    "everyMinutes": "Every {count} minutes",
+    "hourly": "Every hour",
+    "hourlyAt": "Every hour, at {minute} past",
+    "everyHours": "Every {count} hours, at {minute} past",
+    "daily": "Every day at {at}",
+    "weekdays": "Every weekday at {at}",
+    "weekends": "Every weekend at {at}",
+    "weekly": "Every {days} at {at}",
+    "monthly": "Every month on day {day} at {at}",
+    "yearly": "Every year on {month} {day} at {at}"
+  },
+  "errors": {
+    "no_crontab": "crontab isn't installed on this server (the cron or cronie package).",
+    "changed": "Your crontab changed since it was loaded (in another window or by a program). Nothing was saved: reload to see it.",
+    "one_line": "Each field must be one line of text.",
+    "no_command": "A task needs a command.",
+    "bad_schedule": "Schedule “{schedule}”: {reason}",
+    "bad_step": "bad step: {value}",
+    "not_number": "not a number: {value}",
+    "out_of_range": "{value} is outside {lo}-{hi}",
+    "five_fields": "a schedule has 5 fields: minute hour day month weekday"
+  },
+  "widget": {
+    "title": "Next Tasks",
+    "empty": "No scheduled tasks."
+  }
+}

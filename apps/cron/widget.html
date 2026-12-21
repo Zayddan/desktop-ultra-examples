@@ -22,8 +22,8 @@
   </style>
 </head>
 <body>
-  <div class="title">Next Tasks</div>
-  <div id="out" class="muted">Loading…</div>
+  <div class="title" data-i18n="widget.title">Next Tasks</div>
+  <div id="out" class="muted"></div>
   <script>
     const du = window.DesktopUltra;
     const out = document.querySelector("#out");
@@ -33,15 +33,14 @@
 
     const rel = (t) => {
       const mins = Math.round((t - Date.now()) / 60000);
-      if (mins < 1) return "now";
-      if (mins < 60) return `in ${mins} min`;
-      if (mins < 48 * 60) return `in ${Math.round(mins / 60)} h`;
-      return `in ${Math.round(mins / 1440)} days`;
+      if (mins < 1) return du.t("when.now");
+      if (mins < 60) return du.t("when.inMinutes", { n: mins });
+      if (mins < 48 * 60) return du.t("when.inHours", { n: Math.round(mins / 60) });
+      return du.t("when.inDays", { count: Math.round(mins / 1440) });
     };
     // one row per task, at its next run; times on the server's clock, as cron
     // reads them (see serverTime in app.js)
-    const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-    const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const short = (opts, t) => new Intl.DateTimeFormat(du.locale, { ...opts, timeZone: "UTC" }).format(t);
     const pad = (n) => String(n).padStart(2, "0");
     const clock = (t) => {
       const wall = new Date(t.getTime() + t.off * 60000);
@@ -49,8 +48,8 @@
       const hm = `${pad(wall.getUTCHours())}:${pad(wall.getUTCMinutes())}`;
       const days = Math.round((Date.parse(wall.toISOString().slice(0, 10)) - Date.parse(now.toISOString().slice(0, 10))) / 86400000);
       if (days === 0) return hm;
-      if (days < 7) return `${DAYS[wall.getUTCDay()]} ${hm}`;
-      return `${MONTHS[wall.getUTCMonth()]} ${wall.getUTCDate()}`;
+      if (days < 7) return `${short({ weekday: "short" }, wall)} ${hm}`;
+      return short({ month: "short", day: "numeric" }, wall);
     };
     const parse = (iso) => {
       const m = /(Z|[+-]\d\d:\d\d)$/.exec(iso);
@@ -63,13 +62,13 @@
       out.className = "";
       if (error || !runs) {
         out.className = "muted";
-        out.textContent = error || "Loading…";
+        out.textContent = error || du.t("loading");
         return;
       }
       const left = runs.filter((r) => r.t > Date.now() - 60000);
       if (!left.length) {
         out.className = "muted";
-        out.textContent = "No scheduled tasks.";
+        out.textContent = du.t("widget.empty");
         return;
       }
       if (size === "small") {
@@ -108,6 +107,7 @@
     }
 
     (async () => {
+      await du.i18n.load();
       size = (await du.widget.info()).size;
       du.on("widget", (w) => { size = w.size; draw(); });
       document.body.onclick = () => du.app.open();

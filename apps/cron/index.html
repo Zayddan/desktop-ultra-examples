@@ -9,8 +9,8 @@
 </head>
 <body>
   <header class="toolbar">
-    <button class="primary" id="new">New Task</button>
-    <button id="reload">Reload</button>
+    <button class="primary" id="new" data-i18n="newTask">New Task</button>
+    <button id="reload" data-i18n="reload">Reload</button>
     <span class="muted" id="where"></span>
   </header>
   <p class="banner" id="banner" hidden></p>
@@ -19,42 +19,43 @@
 
   <div class="overlay" id="sheet" hidden>
     <form class="sheet" id="form" autocomplete="off">
-      <h2 id="sheet-title">New Task</h2>
-      <label><span>Name <span class="muted">(optional)</span></span>
-        <input id="f-name" placeholder="Back up my photos" maxlength="120">
+      <h2 id="sheet-title" data-i18n="newTask">New Task</h2>
+      <label><span><span data-i18n="form.name">Name</span> <span class="muted" data-i18n="form.optional">(optional)</span></span>
+        <input id="f-name" data-i18n-placeholder="form.namePlaceholder" placeholder="Back up my photos" maxlength="120">
       </label>
-      <label>When
+      <label><span data-i18n="form.when">When</span>
         <select id="f-preset">
-          <option value="hour">Every hour</option>
-          <option value="day">Every day</option>
-          <option value="week">Every week</option>
-          <option value="month">Every month</option>
-          <option value="reboot">When the server starts</option>
-          <option value="custom">Custom (cron expression)</option>
+          <option value="hour" data-i18n="preset.hour">Every hour</option>
+          <option value="day" data-i18n="preset.day">Every day</option>
+          <option value="week" data-i18n="preset.week">Every week</option>
+          <option value="month" data-i18n="preset.month">Every month</option>
+          <option value="reboot" data-i18n="preset.reboot">When the server starts</option>
+          <option value="custom" data-i18n="preset.custom">Custom (cron expression)</option>
         </select>
       </label>
       <div class="row" id="f-when">
-        <label data-for="week">Day
+        <label data-for="week"><span data-i18n="form.day">Day</span>
+          <!-- the days are named in the user's language by app.js -->
           <select id="f-wday">
-            <option value="1">Monday</option><option value="2">Tuesday</option><option value="3">Wednesday</option>
-            <option value="4">Thursday</option><option value="5">Friday</option><option value="6">Saturday</option>
-            <option value="0">Sunday</option>
+            <option value="1"></option><option value="2"></option><option value="3"></option>
+            <option value="4"></option><option value="5"></option><option value="6"></option>
+            <option value="0"></option>
           </select>
         </label>
-        <label data-for="month">Day of the month <input id="f-mday" type="number" min="1" max="31" value="1"></label>
-        <label data-for="day week month">Time <input id="f-time" type="time" value="03:00"></label>
-        <label data-for="hour">Minute past the hour <input id="f-minute" type="number" min="0" max="59" value="0"></label>
-        <label data-for="custom" class="grow">Expression <input id="f-expr" class="mono" placeholder="*/15 * * * *" value="*/15 * * * *"></label>
+        <label data-for="month"><span data-i18n="form.monthDay">Day of the month</span> <input id="f-mday" type="number" min="1" max="31" value="1"></label>
+        <label data-for="day week month"><span data-i18n="form.time">Time</span> <input id="f-time" type="time" value="03:00"></label>
+        <label data-for="hour"><span data-i18n="form.minute">Minute past the hour</span> <input id="f-minute" type="number" min="0" max="59" value="0"></label>
+        <label data-for="custom" class="grow"><span data-i18n="form.expression">Expression</span> <input id="f-expr" class="mono" placeholder="*/15 * * * *" value="*/15 * * * *"></label>
       </div>
       <p class="preview" id="f-preview"></p>
-      <label>Command
+      <label><span data-i18n="form.command">Command</span>
         <input id="f-command" class="mono" placeholder="tar czf ~/backup.tar.gz ~/Photos" required>
       </label>
       <p class="hint muted" id="f-hint">Runs like cron does: with <code>/bin/sh</code>, in your home folder, with a short PATH (<code>/usr/bin:/bin</code>). Use full paths for other programs.</p>
       <p class="error" id="f-error" hidden></p>
       <div class="buttons">
-        <button type="button" id="f-cancel">Cancel</button>
-        <button type="submit" class="primary" id="f-save">Save</button>
+        <button type="button" id="f-cancel" data-i18n="cancel">Cancel</button>
+        <button type="submit" class="primary" id="f-save" data-i18n="save">Save</button>
       </div>
     </form>
   </div>
@@ -64,7 +65,7 @@
       <h2 id="o-title"></h2>
       <p class="muted" id="o-status"></p>
       <pre id="o-text"></pre>
-      <div class="buttons"><button class="primary" id="o-close">Close</button></div>
+      <div class="buttons"><button class="primary" id="o-close" data-i18n="close">Close</button></div>
     </div>
   </div>
 

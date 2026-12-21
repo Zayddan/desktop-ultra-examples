@@ -1,8 +1,8 @@
 {
   "id": "io.github.zayddan.cron",
   "name": "Cron Jobs",
-  "version": "1.0.0",
-  "requires": "0.3.0",
+  "version": "1.1.0",
+  "requires": "0.5.0",
   "description": "See and edit your scheduled tasks (your crontab): when they run next, run one now, turn one off.",
   "author": "Zayddan",
   "homepage": "https://github.com/Zayddan/desktop-ultra-examples",
@@ -19,5 +19,12 @@
       "entry": "widget.html",
       "sizes": ["small", "medium", "large"]
     }
-  ]
+  ],
+  "translations": {
+    "fr": {
+      "name": "Tâches planifiées",
+      "description": "Voyez et modifiez vos tâches planifiées (votre crontab) : leur prochaine exécution, en lancer une tout de suite, en désactiver une.",
+      "widgets": { "next": { "name": "Prochaines tâches", "description": "Vos tâches planifiées qui vont s'exécuter bientôt." } }
+    }
+  }
 }
