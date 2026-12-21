@@ -12,7 +12,7 @@ const editor = $("#editor");
 const preview = $("#preview");
 
 const doc = { path: "", saved: "" };
-const name = () => (doc.path ? doc.path.slice(doc.path.lastIndexOf("/") + 1) : "Untitled.md");
+const name = () => (doc.path ? doc.path.slice(doc.path.lastIndexOf("/") + 1) : du.t("untitled"));
 const folder = () => (doc.path ? doc.path.slice(0, doc.path.lastIndexOf("/")) || "/" : undefined);
 const dirty = () => editor.value !== doc.saved;
 
@@ -24,18 +24,18 @@ function status(text, error = false) {
 
 function counts() {
   const words = (editor.value.match(/[\p{L}\p{N}]+(?:['’-][\p{L}\p{N}]+)*/gu) || []).length;
-  status(`${words} ${words === 1 ? "word" : "words"}${dirty() ? " · Edited" : ""}`);
+  status(du.t("words", { count: words }) + (dirty() ? " · " + du.t("edited") : ""));
 }
 
 function title() {
-  du.app.setTitle(name() + (dirty() ? " — Edited" : ""));
+  du.app.setTitle(name() + (dirty() ? " — " + du.t("edited") : ""));
 }
 
 let pending = 0;
 function update() {
   cancelAnimationFrame(pending);
   pending = requestAnimationFrame(() => {
-    preview.innerHTML = editor.value.trim() ? window.renderMarkdown(editor.value) : '<p class="empty">The preview appears here.</p>';
+    preview.innerHTML = editor.value.trim() ? window.renderMarkdown(editor.value) : `<p class="empty">${du.t("previewEmpty")}</p>`;
     counts();
     title();
   });
@@ -52,12 +52,12 @@ function load(path, text) {
 
 async function discardOk() {
   if (!dirty()) return true;
-  return du.dialog.confirm(`Discard your changes to “${name()}”?`, "They haven't been saved.", "Discard");
+  return du.dialog.confirm(du.t("discard.title", { name: name() }), du.t("discard.text"), du.t("discard.button"));
 }
 
 async function open() {
   if (!(await discardOk())) return;
-  const path = await du.dialog.open({ title: "Open", directory: folder(), extensions: ["md", "markdown", "txt"] });
+  const path = await du.dialog.open({ title: du.t("open"), directory: folder(), extensions: ["md", "markdown", "txt"] });
   if (!path) return;
   try {
     load(path, await du.fs.read(path));
@@ -75,12 +75,12 @@ async function save(as = false) {
       return saved(dest, text);
     } catch (e) {
       // the desktop asked the user, who kept the version on disk
-      if (e.message.startsWith("not saved:")) return status("Not saved: the file changed on disk. Open it again to see the other version.", true);
+      if (e.message.startsWith("not saved:")) return status(du.t("changedOnDisk"), true);
       // not chosen in the picker yet: ask below
       if (!e.message.includes('"fs.write"')) return status(e.message, true);
     }
   }
-  dest = await du.dialog.save({ title: as ? "Save As" : "Save", directory: folder(), name: name() });
+  dest = await du.dialog.save({ title: as ? du.t("saveAs") : du.t("save"), directory: folder(), name: name() });
   if (!dest) return;
   try {
     await du.fs.write(dest, text);
@@ -94,7 +94,7 @@ function saved(path, text) {
   doc.path = path;
   doc.saved = text;
   update();
-  status("Saved");
+  status(du.t("saved"));
   setTimeout(counts, 1500);
 }
 
@@ -131,29 +131,29 @@ function menus() {
   const view = document.body.dataset.view;
   du.menus.set([
     {
-      label: "File",
+      label: du.t("menus.file"),
       items: [
-        { id: "new", label: "New" },
-        { id: "open", label: "Open…", hint: "Ctrl O" },
+        { id: "new", label: du.t("new") },
+        { id: "open", label: du.t("openEllipsis"), hint: "Ctrl O" },
         "-",
-        { id: "save", label: "Save", hint: "Ctrl S" },
-        { id: "save-as", label: "Save As…", hint: "Ctrl Shift S" },
+        { id: "save", label: du.t("save"), hint: "Ctrl S" },
+        { id: "save-as", label: du.t("saveAsEllipsis"), hint: "Ctrl Shift S" },
       ],
     },
     {
-      label: "Format",
+      label: du.t("menus.format"),
       items: [
-        { id: "bold", label: "Bold", hint: "Ctrl B" },
-        { id: "italic", label: "Italic", hint: "Ctrl I" },
-        { id: "link", label: "Link", hint: "Ctrl K" },
+        { id: "bold", label: du.t("bold"), hint: "Ctrl B" },
+        { id: "italic", label: du.t("italic"), hint: "Ctrl I" },
+        { id: "link", label: du.t("link"), hint: "Ctrl K" },
       ],
     },
     {
-      label: "View",
+      label: du.t("menus.view"),
       items: [
-        { id: "view-edit", label: "Editor Only", checked: view === "edit" },
-        { id: "view-split", label: "Editor and Preview", checked: view === "split" },
-        { id: "view-preview", label: "Preview Only", checked: view === "preview" },
+        { id: "view-edit", label: du.t("view.editOnly"), checked: view === "edit" },
+        { id: "view-split", label: du.t("view.both"), checked: view === "split" },
+        { id: "view-preview", label: du.t("view.previewOnly"), checked: view === "preview" },
       ],
     },
   ]);
@@ -200,6 +200,7 @@ $("#save").onclick = () => save();
 for (const b of document.querySelectorAll(".views button")) b.onclick = () => setView(b.dataset.view);
 
 (async () => {
+  await du.i18n.load();
   setView("split");
   update();
   const { file } = await du.app.args(); // set when opened with "Open With"

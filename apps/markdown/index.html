@@ -9,17 +9,17 @@
 </head>
 <body data-view="split">
   <header class="toolbar">
-    <button id="open" title="Open (Ctrl+O)">Open…</button>
-    <button id="save" title="Save (Ctrl+S)">Save</button>
-    <div class="views" role="group" aria-label="View">
-      <button data-view="edit">Edit</button>
-      <button data-view="split">Split</button>
-      <button data-view="preview">Preview</button>
+    <button id="open" data-i18n="open" data-i18n-title="openTitle">Open…</button>
+    <button id="save" data-i18n="save" data-i18n-title="saveTitle">Save</button>
+    <div class="views" role="group" data-i18n-aria-label="menus.view">
+      <button data-view="edit" data-i18n="view.edit">Edit</button>
+      <button data-view="split" data-i18n="view.split">Split</button>
+      <button data-view="preview" data-i18n="view.preview">Preview</button>
     </div>
     <span class="status" id="status"></span>
   </header>
   <main>
-    <textarea id="editor" spellcheck="false" placeholder="Write Markdown here…"></textarea>
+    <textarea id="editor" spellcheck="false" data-i18n-placeholder="placeholder"></textarea>
     <article id="preview" class="md"></article>
   </main>
   <script src="markdown.js"></script>

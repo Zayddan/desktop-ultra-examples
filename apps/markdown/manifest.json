@@ -1,8 +1,8 @@
 {
   "id": "io.github.zayddan.markdown",
   "name": "Markdown",
-  "version": "1.1.0",
-  "requires": "0.3.0",
+  "version": "1.2.0",
+  "requires": "0.5.0",
   "description": "Write Markdown with a live preview. It only reads and saves the files you choose.",
   "author": "Zayddan",
   "homepage": "https://github.com/Zayddan/desktop-ultra-examples",
@@ -10,5 +10,8 @@
   "icon": "icon.svg",
   "app": { "entry": "index.html", "width": 980, "height": 640 },
   "permissions": ["dialog"],
-  "opens": [{ "extensions": ["md", "markdown"] }]
+  "opens": [{ "extensions": ["md", "markdown"] }],
+  "translations": {
+    "fr": { "description": "Écrivez du Markdown avec un aperçu en direct. Elle ne lit et n'enregistre que les fichiers que vous choisissez." }
+  }
 }

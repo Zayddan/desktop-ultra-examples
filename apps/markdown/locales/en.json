@@ -1,0 +1,41 @@
+{
+  "open": "Open…",
+  "openTitle": "Open (Ctrl+O)",
+  "openEllipsis": "Open…",
+  "save": "Save",
+  "saveTitle": "Save (Ctrl+S)",
+  "saveAs": "Save As",
+  "saveAsEllipsis": "Save As…",
+  "new": "New",
+  "menus": {
+    "file": "File",
+    "format": "Format",
+    "view": "View"
+  },
+  "view": {
+    "edit": "Edit",
+    "split": "Split",
+    "preview": "Preview",
+    "editOnly": "Editor Only",
+    "both": "Editor and Preview",
+    "previewOnly": "Preview Only"
+  },
+  "placeholder": "Write Markdown here…",
+  "untitled": "Untitled.md",
+  "words": {
+    "one": "{count} word",
+    "other": "{count} words"
+  },
+  "edited": "Edited",
+  "saved": "Saved",
+  "previewEmpty": "The preview appears here.",
+  "discard": {
+    "title": "Discard your changes to “{name}”?",
+    "text": "They haven't been saved.",
+    "button": "Discard"
+  },
+  "changedOnDisk": "Not saved: the file changed on disk. Open it again to see the other version.",
+  "bold": "Bold",
+  "italic": "Italic",
+  "link": "Link"
+}

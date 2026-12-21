@@ -1,0 +1,41 @@
+{
+  "open": "Ouvrir…",
+  "openTitle": "Ouvrir (Ctrl+O)",
+  "openEllipsis": "Ouvrir…",
+  "save": "Enregistrer",
+  "saveTitle": "Enregistrer (Ctrl+S)",
+  "saveAs": "Enregistrer sous",
+  "saveAsEllipsis": "Enregistrer sous…",
+  "new": "Nouveau",
+  "menus": {
+    "file": "Fichier",
+    "format": "Format",
+    "view": "Présentation"
+  },
+  "view": {
+    "edit": "Édition",
+    "split": "Partagé",
+    "preview": "Aperçu",
+    "editOnly": "Éditeur seul",
+    "both": "Éditeur et aperçu",
+    "previewOnly": "Aperçu seul"
+  },
+  "placeholder": "Écrivez du Markdown ici…",
+  "untitled": "Sans titre.md",
+  "words": {
+    "one": "{count} mot",
+    "other": "{count} mots"
+  },
+  "edited": "Modifié",
+  "saved": "Enregistré",
+  "previewEmpty": "L'aperçu s'affiche ici.",
+  "discard": {
+    "title": "Abandonner vos modifications de « {name} » ?",
+    "text": "Elles n'ont pas été enregistrées.",
+    "button": "Abandonner"
+  },
+  "changedOnDisk": "Non enregistré : le fichier a changé sur le disque. Ouvrez-le de nouveau pour voir l'autre version.",
+  "bold": "Gras",
+  "italic": "Italique",
+  "link": "Lien"
+}
