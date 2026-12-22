@@ -14,7 +14,7 @@
   },
   "view": {
     "edit": "Édition",
-    "split": "Partagé",
+    "split": "Côte à côte",
     "preview": "Aperçu",
     "editOnly": "Éditeur seul",
     "both": "Éditeur et aperçu",
@@ -28,13 +28,13 @@
   },
   "edited": "Modifié",
   "saved": "Enregistré",
-  "previewEmpty": "L'aperçu s'affiche ici.",
+  "previewEmpty": "L'aperçu apparaîtra ici.",
   "discard": {
     "title": "Abandonner vos modifications de « {name} » ?",
     "text": "Elles n'ont pas été enregistrées.",
     "button": "Abandonner"
   },
-  "changedOnDisk": "Non enregistré : le fichier a changé sur le disque. Ouvrez-le de nouveau pour voir l'autre version.",
+  "changedOnDisk": "Rien n'a été enregistré : le fichier a été modifié ailleurs entre-temps. Rouvrez-le pour voir cette version.",
   "bold": "Gras",
   "italic": "Italique",
   "link": "Lien"
