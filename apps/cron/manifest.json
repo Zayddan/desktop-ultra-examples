@@ -1,8 +1,8 @@
 {
   "id": "io.github.zayddan.cron",
   "name": "Cron Jobs",
-  "version": "1.1.0",
-  "requires": "0.5.0",
+  "version": "1.2.0",
+  "requires": "0.6.0",
   "description": "See and edit your scheduled tasks (your crontab): when they run next, run one now, turn one off.",
   "author": "Zayddan",
   "homepage": "https://github.com/Zayddan/desktop-ultra-examples",
@@ -10,7 +10,7 @@
   "icon": "icon.svg",
   "app": { "entry": "index.html", "width": 880, "height": 560 },
   "backend": { "command": ["python3", "backend.py"] },
-  "permissions": ["backend", "dialog"],
+  "permissions": ["backend", "account", "dialog"],
   "widgets": [
     {
       "id": "next",

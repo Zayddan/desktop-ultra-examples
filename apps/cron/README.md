@@ -20,9 +20,10 @@ and RHEL) on the server.
 
 ## Permissions
 
-- `backend`: `backend.py` runs on the server **as you**, to read and write
-  your crontab with the `crontab` command and to run a task when you click
-  Run. It has your rights, nothing more.
+- `backend`: `backend.py` runs on the server.
+- `account`: it runs **as you**, with your whole account rather than kept to
+  its own data: it reads and writes your crontab with the `crontab` command
+  and runs a task when you click Run. It has your rights, nothing more.
 - `dialog`: to confirm before deleting a task.
 
 ## How it's made
