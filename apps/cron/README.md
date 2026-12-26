@@ -3,6 +3,9 @@
 See and edit your scheduled tasks (your crontab) in a
 [Desktop Ultra](https://github.com/Zayddan/desktop-ultra) window.
 
+Since 0.8, Desktop Ultra has **Scheduled Tasks** built in, which does this and
+more. Cron Jobs is no longer in the catalog: it stays here as an example.
+
 - Every task with its schedule in words ("Every weekday at 03:00") and its
   next run.
 - Add or edit a task with a few choices (every hour, day, week, month, at
